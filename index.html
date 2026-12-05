@@ -10,59 +10,67 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
                  "Microsoft YaHei", sans-serif;
-    background: #f0f2f5;
-    color: #1f2329;
-    padding: 24px;
+    background: #f0f2f5; color: #1f2329; padding: 24px;
   }
-  header { margin-bottom: 24px; }
+  header { margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
   header h1 { font-size: 24px; font-weight: 600; }
   header p { color: #6b7280; font-size: 14px; margin-top: 4px; }
 
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; align-items: center; }
+  .filter-bar .label { font-size: 13px; color: #6b7280; margin-right: 4px; }
+  .filter-btn {
+    border: 1px solid #d1d5db; background: #fff; color: #374151;
+    padding: 6px 14px; border-radius: 20px; cursor: pointer;
+    font-size: 13px; transition: all .15s;
+  }
+  .filter-btn:hover { border-color: #2563eb; color: #2563eb; }
+  .filter-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px; margin-bottom: 24px;
   }
   .card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px;
+    background: #fff; border-radius: 12px; padding: 18px 20px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
   }
   .card .label { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
-  .card .value { font-size: 28px; font-weight: 700; color: #2563eb; }
-  .card .unit { font-size: 14px; font-weight: 400; color: #6b7280; margin-left: 2px; }
+  .card .value { font-size: 24px; font-weight: 700; color: #2563eb; word-break: break-all; }
+  .card .unit { font-size: 13px; font-weight: 400; color: #6b7280; margin-left: 2px; }
+  .card.green .value { color: #10b981; }
+  .card.orange .value { color: #f59e0b; }
+  .card.purple .value { color: #8b5cf6; }
+  .card.red .value { color: #ef4444; }
 
   .charts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 16px; margin-bottom: 24px;
   }
   .chart-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 16px;
+    background: #fff; border-radius: 12px; padding: 16px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
   }
-  .chart-card h2 {
-    font-size: 15px; font-weight: 600;
-    margin-bottom: 8px; color: #374151;
-  }
+  .chart-card h2 { font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #374151; }
   .chart { width: 100%; height: 300px; }
 
   .table-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 16px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    overflow-x: auto;
+    background: #fff; border-radius: 12px; padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow-x: auto;
+    margin-top: 16px;
   }
-  .table-card h2 {
-    font-size: 15px; font-weight: 600;
-    margin-bottom: 12px; color: #374151;
+  .table-card .table-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; gap: 12px;
   }
+  .table-card h2 { font-size: 15px; font-weight: 600; color: #374151; }
+  .search-box {
+    padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+    font-size: 13px; width: 240px; outline: none;
+  }
+  .search-box:focus { border-color: #2563eb; }
+
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td {
     padding: 8px 10px; text-align: right;
@@ -71,8 +79,9 @@
   th:first-child, td:first-child { text-align: left; }
   th { color: #6b7280; font-weight: 500; background: #fafafa; }
   tr:hover td { background: #f8fafc; }
+  td.advice-cell { text-align: left; white-space: normal; color: #4b5563; max-width: 320px; }
 
-  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; cursor: help; }
   .tag-meat { background: #fee2e2; color: #b91c1c; }
   .tag-half { background: #ffedd5; color: #c2410c; }
   .tag-veg  { background: #dcfce7; color: #15803d; }
@@ -84,9 +93,15 @@
 <body>
 
 <header>
-  <h1>云智能食堂 · 数据分析看板</h1>
-  <p id="subtitle">数据加载中…</p>
+  <div>
+    <h1>云智能食堂 · 数据分析看板</h1>
+    <p id="subtitle">数据加载中…</p>
+  </div>
 </header>
+
+<div class="filter-bar" id="filterBar">
+  <span class="label">日期筛选：</span>
+</div>
 
 <section class="cards" id="cards"></section>
 
@@ -96,33 +111,71 @@
     <div id="chartDaily" class="chart"></div>
   </div>
   <div class="chart-card">
-    <h2>时段订单分布</h2>
+    <h2>时段营收与订单分布</h2>
     <div id="chartHourly" class="chart"></div>
   </div>
   <div class="chart-card">
-    <h2>菜品销量排行</h2>
+    <h2>菜品销量排行 Top 10</h2>
     <div id="chartFoodRank" class="chart"></div>
   </div>
   <div class="chart-card">
-    <h2>菜品分类占比</h2>
+    <h2>菜品价值矩阵（销量 × 营收）</h2>
+    <div id="chartScatter" class="chart"></div>
+  </div>
+  <div class="chart-card">
+    <h2>客单价区间分布</h2>
+    <div id="chartBuckets" class="chart"></div>
+  </div>
+  <div class="chart-card">
+    <h2>菜品分类营收占比</h2>
     <div id="chartCategory" class="chart"></div>
+  </div>
+  <div class="chart-card">
+    <h2>每单健康等级分布</h2>
+    <div id="chartHealth" class="chart"></div>
+  </div>
+  <div class="chart-card">
+    <h2>常见饮食问题统计</h2>
+    <div id="chartIssues" class="chart"></div>
   </div>
 </section>
 
 <section class="table-card">
-  <h2>订单明细</h2>
-  <table id="orderTable">
+  <div class="table-header">
+    <h2>菜品经营建议</h2>
+  </div>
+  <table id="foodSuggestTable">
     <thead>
       <tr>
-        <th>时间</th><th>肉</th><th>半荤</th><th>素</th><th>馒头</th><th>总价(元)</th>
+        <th>菜品</th><th>销量</th><th>营收(元)</th><th>均价(元)</th>
+        <th>销量占比</th><th>营收占比</th><th>类型</th><th style="text-align:left">经营建议</th>
       </tr>
     </thead>
     <tbody></tbody>
   </table>
 </section>
 
-<section class="table-card" style="margin-top:16px;">
-  <h2>菜品识别记录</h2>
+<section class="table-card">
+  <div class="table-header">
+    <h2>订单明细</h2>
+    <input type="text" class="search-box" id="orderSearch" placeholder="搜索金额…">
+  </div>
+  <table id="orderTable">
+    <thead>
+      <tr>
+        <th>时间</th><th>肉</th><th>半荤</th><th>素</th><th>馒头</th>
+        <th>总价(元)</th><th>健康</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="table-card">
+  <div class="table-header">
+    <h2>菜品识别记录</h2>
+    <input type="text" class="search-box" id="foodSearch" placeholder="搜索菜品…">
+  </div>
   <table id="foodTable">
     <thead>
       <tr><th>时间</th><th>菜品</th><th>价格(元)</th></tr>
@@ -143,136 +196,455 @@
   }
 
   const D = window.CANTEEN_DATA;
-  const S = D.summary;
+  let currentDate = '';
+  let currentOrderFilter = '';
+  let currentFoodFilter = '';
 
-  document.getElementById('subtitle').textContent =
-    `数据范围：${S.dateStart} ~ ${S.dateEnd} ｜ 共 ${S.messageCount} 条消息`;
+  // ============ 日期筛选器 ============
+  const allDates = [...new Set(D.orders.map(o => o.time.substring(0, 10)))].sort();
+  const filterBar = document.getElementById('filterBar');
+  filterBar.innerHTML = '<span class="label">日期筛选：</span>' +
+    `<button class="filter-btn active" data-date="">全部 (${allDates.length}天)</button>` +
+    allDates.map(d => `<button class="filter-btn" data-date="${d}">${d}</button>`).join('');
 
-  const cards = [
-    { label: '总营收',       value: S.totalRevenue.toFixed(1), unit: '元' },
-    { label: '订单总数',     value: S.orderCount,              unit: '笔' },
-    { label: '平均客单价',   value: S.avgOrderValue.toFixed(1), unit: '元' },
-    { label: '菜品识别次数', value: S.foodEventCount,          unit: '次' }
-  ];
-  document.getElementById('cards').innerHTML = cards.map(c => `
-    <div class="card">
-      <div class="label">${c.label}</div>
-      <div class="value">${c.value}<span class="unit">${c.unit}</span></div>
-    </div>
-  `).join('');
-
-  const chartDaily = echarts.init(document.getElementById('chartDaily'));
-  chartDaily.setOption({
-    tooltip: { trigger: 'axis' },
-    legend: { data: ['营收(元)', '订单数'], top: 0 },
-    grid: { left: 48, right: 48, top: 40, bottom: 32 },
-    xAxis: { type: 'category', data: D.daily.map(d => d.day) },
-    yAxis: [
-      { type: 'value', name: '营收(元)' },
-      { type: 'value', name: '订单数', minInterval: 1 }
-    ],
-    series: [
-      {
-        name: '营收(元)', type: 'bar',
-        data: D.daily.map(d => d.revenue),
-        itemStyle: { color: '#2563eb', borderRadius: [4,4,0,0] },
-        barMaxWidth: 48
-      },
-      {
-        name: '订单数', type: 'line', yAxisIndex: 1,
-        data: D.daily.map(d => d.orders),
-        itemStyle: { color: '#f59e0b' },
-        lineStyle: { width: 3 }, symbolSize: 8
-      }
-    ]
+  filterBar.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentDate = btn.dataset.date;
+    renderAll(currentDate);
   });
 
-  const chartHourly = echarts.init(document.getElementById('chartHourly'));
-  chartHourly.setOption({
-    tooltip: { trigger: 'axis' },
-    grid: { left: 48, right: 24, top: 24, bottom: 48 },
-    xAxis: {
-      type: 'category',
-      data: D.hourly.map(h => h.hour),
-      axisLabel: { rotate: 30, fontSize: 11 }
-    },
-    yAxis: { type: 'value', name: '订单数', minInterval: 1 },
-    series: [{
-      type: 'bar',
-      data: D.hourly.map(h => h.count),
-      itemStyle: { color: '#10b981', borderRadius: [4,4,0,0] },
-      barMaxWidth: 40
-    }]
-  });
-
+  // ============ 图表实例 ============
+  const chartDaily    = echarts.init(document.getElementById('chartDaily'));
+  const chartHourly   = echarts.init(document.getElementById('chartHourly'));
   const chartFoodRank = echarts.init(document.getElementById('chartFoodRank'));
-  const rankData = D.foodRank.slice(0, 10).reverse();
-  chartFoodRank.setOption({
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: 96, right: 32, top: 16, bottom: 24 },
-    xAxis: { type: 'value', minInterval: 1 },
-    yAxis: {
-      type: 'category',
-      data: rankData.map(f => f.name),
-      axisLabel: { fontSize: 12 }
-    },
-    series: [{
-      type: 'bar',
-      data: rankData.map(f => f.count),
-      itemStyle: { color: '#8b5cf6', borderRadius: [0,4,4,0] },
-      barMaxWidth: 20,
-      label: { show: true, position: 'right', fontSize: 11 }
-    }]
-  });
-
+  const chartScatter  = echarts.init(document.getElementById('chartScatter'));
+  const chartBuckets  = echarts.init(document.getElementById('chartBuckets'));
   const chartCategory = echarts.init(document.getElementById('chartCategory'));
-  chartCategory.setOption({
-    tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-    legend: { bottom: 0 },
-    series: [{
-      type: 'pie',
-      radius: ['42%', '68%'],
-      center: ['50%', '45%'],
-      avoidLabelOverlap: true,
-      itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
-      label: { formatter: '{b}\n{c}' },
-      data: [
-        { name: '肉类', value: D.category.meat, itemStyle: { color: '#ef4444' } },
-        { name: '半荤', value: D.category.half, itemStyle: { color: '#f97316' } },
-        { name: '素菜', value: D.category.veg,  itemStyle: { color: '#22c55e' } },
-        { name: '馒头', value: D.category.bun,  itemStyle: { color: '#eab308' } }
+  const chartHealth   = echarts.init(document.getElementById('chartHealth'));
+  const chartIssues   = echarts.init(document.getElementById('chartIssues'));
+
+  // ============ 工具函数 ============
+  function fmtNum(v) { return Number.isInteger(v) ? v : v.toFixed(1); }
+
+  function filterByDate(list, dateStr) {
+    if (!dateStr) return list;
+    return list.filter(x => x.time.startsWith(dateStr));
+  }
+
+  // ============ 健康分析 ============
+  function analyzeHealth(order) {
+    const meat = order.meat, half = order.half, veg = order.veg, bun = order.bun;
+    const hasProtein = (meat + half) >= 1;
+    const hasVeg = veg >= 1;
+    const hasStaple = bun >= 1;
+    const overMeat = (meat + half) > 3;
+    const overStaple = bun > 3;
+    const meatVegImbalance = hasVeg && (meat + half) > veg * 2;
+
+    // 评分 0-7
+    let score = 0;
+    if (hasProtein) score += 2;
+    if (hasVeg) score += 2;
+    if (hasStaple) score += 1;
+    if (hasVeg && (meat + half) >= 1 && veg >= (meat + half)) score += 1;
+    if (!overMeat) score += 1;
+
+    let level, levelColor;
+    if (score >= 6)      { level = '均衡'; levelColor = '#10b981'; }
+    else if (score >= 4) { level = '尚可'; levelColor = '#3b82f6'; }
+    else if (score >= 2) { level = '偏科'; levelColor = '#f59e0b'; }
+    else                 { level = '失衡'; levelColor = '#ef4444'; }
+
+    const issues = [];
+    if (!hasVeg) issues.push('缺蔬菜');
+    if (!hasProtein) issues.push('缺蛋白');
+    if (!hasStaple && (meat + half + veg) > 0) issues.push('缺主食');
+    if (overMeat) issues.push('肉过量');
+    if (overStaple) issues.push('主食过量');
+    if (meatVegImbalance) issues.push('荤素失衡');
+
+    const advice = [];
+    if (!hasVeg) advice.push('建议增加蔬菜摄入');
+    if (!hasProtein && hasVeg) advice.push('建议补充蛋白质');
+    if (overMeat) advice.push('肉类偏多，注意适量');
+    if (overStaple) advice.push('主食偏多，建议减少');
+    if (meatVegImbalance) advice.push('荤素比例失衡，建议荤素 1:2');
+    if (advice.length === 0) advice.push('搭配均衡，继续保持');
+
+    return { score, level, levelColor, issues, advice };
+  }
+
+  // ============ 菜品经营建议 ============
+  function suggestFood(count, revenue, totalCount, totalRevenue) {
+    const countRatio = totalCount ? count / totalCount : 0;
+    const revenueRatio = totalRevenue ? revenue / totalRevenue : 0;
+    const avgPrice = count ? revenue / count : 0;
+
+    let type, typeColor, advice;
+    if (countRatio >= 0.15 && revenueRatio >= 0.15) {
+      type = '明星款'; typeColor = '#10b981';
+      advice = '销量与营收双高，建议增加备货、保持供应';
+    } else if (countRatio >= 0.15 && revenueRatio < 0.1) {
+      type = '引流款'; typeColor = '#3b82f6';
+      advice = '销量高但营收低，可搭配高利润菜品推荐或微调价格';
+    } else if (countRatio < 0.05 && revenueRatio >= 0.1) {
+      type = '利润款'; typeColor = '#8b5cf6';
+      advice = '营收贡献大但销量低，建议加大推广力度';
+    } else if (countRatio < 0.05 && revenueRatio < 0.05) {
+      type = '滞销款'; typeColor = '#ef4444';
+      advice = '销量与营收双低，建议减少备货或考虑下架';
+    } else {
+      type = '常规款'; typeColor = '#6b7280';
+      advice = '表现平稳，保持现有供应量即可';
+    }
+
+    return { type, typeColor, advice, countRatio, revenueRatio, avgPrice };
+  }
+
+  // ============ 主渲染 ============
+  function renderAll(dateFilter) {
+    const orders = filterByDate(D.orders, dateFilter);
+    const foodEvents = filterByDate(D.foodEvents, dateFilter);
+
+    // ----- 汇总指标 -----
+    const totalRevenue = orders.reduce((s, o) => s + o.total, 0);
+    const orderCount = orders.length;
+    const avgOrder = orderCount ? totalRevenue / orderCount : 0;
+    const maxOrder = orderCount ? Math.max(...orders.map(o => o.total)) : 0;
+
+    const foodCounter = {};
+    foodEvents.forEach(f => { foodCounter[f.food] = (foodCounter[f.food] || 0) + 1; });
+    const foodRank = Object.entries(foodCounter)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+    const topFood = foodRank.length ? foodRank[0].name : '-';
+
+    // 健康预分析
+    const analyzedOrders = orders.map(o => ({ order: o, health: analyzeHealth(o) }));
+    const healthyCount = analyzedOrders.filter(a => a.health.level === '均衡').length;
+    const healthyRatio = orderCount ? (healthyCount / orderCount * 100) : 0;
+
+    // 副标题
+    document.getElementById('subtitle').textContent = dateFilter
+      ? `当前视图：${dateFilter} ｜ ${orderCount} 笔订单 ｜ ${totalRevenue.toFixed(1)} 元`
+      : `数据范围：${D.summary.dateStart} ~ ${D.summary.dateEnd} ｜ 共 ${D.summary.messageCount} 条消息`;
+
+    // ----- KPI 卡片 -----
+    const cards = [
+      { label: '总营收',       value: totalRevenue.toFixed(1), unit: '元', cls: '' },
+      { label: '订单总数',     value: orderCount,              unit: '笔', cls: 'green' },
+      { label: '平均客单价',   value: avgOrder.toFixed(1),     unit: '元', cls: 'orange' },
+      { label: '菜品识别次数', value: foodEvents.length,       unit: '次', cls: 'purple' },
+      { label: '最高单笔',     value: maxOrder.toFixed(1),     unit: '元', cls: '' },
+      { label: '最热菜品',     value: topFood,                 unit: '',   cls: 'green' },
+      { label: '均衡订单占比', value: healthyRatio.toFixed(0), unit: '%',  cls: healthyRatio >= 50 ? 'green' : 'red' }
+    ];
+    document.getElementById('cards').innerHTML = cards.map(c => `
+      <div class="card ${c.cls}">
+        <div class="label">${c.label}</div>
+        <div class="value">${c.value}${c.unit ? `<span class="unit">${c.unit}</span>` : ''}</div>
+      </div>
+    `).join('');
+
+    // ----- 每日营收 -----
+    const dailyMap = {};
+    orders.forEach(o => {
+      const day = o.time.substring(0, 10);
+      dailyMap[day] = dailyMap[day] || { revenue: 0, orders: 0 };
+      dailyMap[day].revenue += o.total;
+      dailyMap[day].orders += 1;
+    });
+    const daily = Object.entries(dailyMap).sort(([a], [b]) => a.localeCompare(b))
+      .map(([day, v]) => ({ day, revenue: +v.revenue.toFixed(2), orders: v.orders }));
+
+    chartDaily.setOption({
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['营收(元)', '订单数'], top: 0 },
+      grid: { left: 48, right: 48, top: 40, bottom: 32 },
+      xAxis: { type: 'category', data: daily.map(d => d.day) },
+      yAxis: [{ type: 'value', name: '营收(元)' }, { type: 'value', name: '订单数', minInterval: 1 }],
+      series: [
+        { name: '营收(元)', type: 'bar', data: daily.map(d => d.revenue),
+          itemStyle: { color: '#2563eb', borderRadius: [4,4,0,0] }, barMaxWidth: 48 },
+        { name: '订单数', type: 'line', yAxisIndex: 1, data: daily.map(d => d.orders),
+          itemStyle: { color: '#f59e0b' }, lineStyle: { width: 3 }, symbolSize: 8 }
       ]
-    }]
+    }, true);
+
+    // ----- 时段分布 -----
+    const multiDay = new Set(orders.map(o => o.time.substring(0, 10))).size > 1;
+    const hourlyMap = {};
+    orders.forEach(o => {
+      const hourStr = o.time.substring(11, 13);
+      const key = multiDay
+        ? `${o.time.substring(5, 10).replace('.', '/')} ${hourStr}:00`
+        : `${hourStr}:00`;
+      hourlyMap[key] = hourlyMap[key] || { revenue: 0, orders: 0 };
+      hourlyMap[key].revenue += o.total;
+      hourlyMap[key].orders += 1;
+    });
+    const hourlyKeys = Object.keys(hourlyMap).sort();
+    const hourlyData = hourlyKeys.map(k => ({
+      hour: k, revenue: +hourlyMap[k].revenue.toFixed(2), orders: hourlyMap[k].orders
+    }));
+
+    chartHourly.setOption({
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['营收(元)', '订单数'], top: 0 },
+      grid: { left: 48, right: 48, top: 40, bottom: 56 },
+      xAxis: { type: 'category', data: hourlyData.map(h => h.hour), axisLabel: { rotate: 30, fontSize: 11 } },
+      yAxis: [{ type: 'value', name: '营收(元)' }, { type: 'value', name: '订单数', minInterval: 1 }],
+      series: [
+        { name: '营收(元)', type: 'bar', data: hourlyData.map(h => h.revenue),
+          itemStyle: { color: '#10b981', borderRadius: [4,4,0,0] }, barMaxWidth: 36 },
+        { name: '订单数', type: 'line', yAxisIndex: 1, data: hourlyData.map(h => h.orders),
+          itemStyle: { color: '#f59e0b' }, lineStyle: { width: 3 }, symbolSize: 8 }
+      ]
+    }, true);
+
+    // ----- 菜品销量排行 -----
+    const rankData = foodRank.slice(0, 10).reverse();
+    chartFoodRank.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 96, right: 40, top: 16, bottom: 24 },
+      xAxis: { type: 'value', minInterval: 1 },
+      yAxis: { type: 'category', data: rankData.map(f => f.name), axisLabel: { fontSize: 12 } },
+      series: [{
+        type: 'bar', data: rankData.map(f => f.count),
+        itemStyle: { color: '#8b5cf6', borderRadius: [0,4,4,0] }, barMaxWidth: 20,
+        label: { show: true, position: 'right', fontSize: 11 }
+      }]
+    }, true);
+
+    // ----- 菜品价值矩阵 -----
+    const foodStats = {};
+    foodEvents.forEach(f => {
+      foodStats[f.food] = foodStats[f.food] || { count: 0, revenue: 0 };
+      foodStats[f.food].count += 1;
+      foodStats[f.food].revenue += f.price;
+    });
+    const scatterData = Object.entries(foodStats).map(([name, v]) => ({
+      name, value: [v.count, +v.revenue.toFixed(2)]
+    }));
+
+    chartScatter.setOption({
+      tooltip: {
+        formatter: p => `${p.data.name}<br/>销量: ${p.data.value[0]} 次<br/>营收: ${p.data.value[1].toFixed(1)} 元`
+      },
+      grid: { left: 56, right: 32, top: 32, bottom: 40 },
+      xAxis: { type: 'value', name: '销量(次)', minInterval: 1, nameLocation: 'middle', nameGap: 26 },
+      yAxis: { type: 'value', name: '营收(元)', nameLocation: 'middle', nameGap: 40 },
+      series: [{
+        type: 'scatter', data: scatterData,
+        symbolSize: d => Math.min(Math.sqrt(d[0]) * 12 + 14, 52),
+        itemStyle: { color: '#ec4899', opacity: 0.85 },
+        label: { show: true, formatter: p => p.data.name, position: 'top', fontSize: 11, color: '#374151' },
+        emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.2)' } }
+      }]
+    }, true);
+
+    // ----- 客单价区间 -----
+    const bucketDefs = [
+      { key: '0-5', min: 0, max: 5 }, { key: '5-10', min: 5, max: 10 },
+      { key: '10-15', min: 10, max: 15 }, { key: '15-20', min: 15, max: 20 },
+      { key: '20-30', min: 20, max: 30 }, { key: '30+', min: 30, max: Infinity }
+    ];
+    const bucketCounts = bucketDefs.map(() => 0);
+    orders.forEach(o => {
+      for (let i = 0; i < bucketDefs.length; i++) {
+        if (o.total >= bucketDefs[i].min && o.total < bucketDefs[i].max) { bucketCounts[i]++; break; }
+      }
+    });
+
+    chartBuckets.setOption({
+      tooltip: { trigger: 'axis', formatter: p => `${p[0].name} 元: ${p[0].value} 笔` },
+      grid: { left: 48, right: 24, top: 24, bottom: 40 },
+      xAxis: { type: 'category', data: bucketDefs.map(b => b.key), name: '金额区间(元)', nameLocation: 'middle', nameGap: 26 },
+      yAxis: { type: 'value', name: '订单数', minInterval: 1 },
+      series: [{
+        type: 'bar', data: bucketCounts,
+        itemStyle: { color: '#0ea5e9', borderRadius: [4,4,0,0] }, barMaxWidth: 40,
+        label: { show: true, position: 'top', fontSize: 11 }
+      }]
+    }, true);
+
+    // ----- 分类营收占比 -----
+    const categoryRevenue = { meat: 0, half: 0, veg: 0, bun: 0 };
+    orders.forEach(o => {
+      categoryRevenue.meat += o.meat * 5;
+      categoryRevenue.half += o.half * 3;
+      categoryRevenue.veg  += o.veg * 1;
+      categoryRevenue.bun  += o.bun * 0.8;
+    });
+
+    chartCategory.setOption({
+      tooltip: { trigger: 'item', formatter: p => `${p.name}<br/>营收: ${p.value.toFixed(1)} 元<br/>占比: ${p.percent}%` },
+      legend: { bottom: 0 },
+      series: [{
+        type: 'pie', radius: ['42%', '68%'], center: ['50%', '45%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+        label: { formatter: p => `${p.name}\n${p.value.toFixed(1)}元` },
+        data: [
+          { name: '肉类', value: +categoryRevenue.meat.toFixed(2), itemStyle: { color: '#ef4444' } },
+          { name: '半荤', value: +categoryRevenue.half.toFixed(2), itemStyle: { color: '#f97316' } },
+          { name: '素菜', value: +categoryRevenue.veg.toFixed(2),  itemStyle: { color: '#22c55e' } },
+          { name: '馒头', value: +categoryRevenue.bun.toFixed(2),  itemStyle: { color: '#eab308' } }
+        ]
+      }]
+    }, true);
+
+    // ----- 健康等级分布 -----
+    const healthStats = { '均衡': 0, '尚可': 0, '偏科': 0, '失衡': 0 };
+    const healthColors = { '均衡': '#10b981', '尚可': '#3b82f6', '偏科': '#f59e0b', '失衡': '#ef4444' };
+    const issueCounts = {};
+    analyzedOrders.forEach(a => {
+      healthStats[a.health.level] += 1;
+      a.health.issues.forEach(i => { issueCounts[i] = (issueCounts[i] || 0) + 1; });
+    });
+
+    chartHealth.setOption({
+      tooltip: { trigger: 'item', formatter: '{b}: {c} 单 ({d}%)' },
+      legend: { bottom: 0 },
+      series: [{
+        type: 'pie', radius: ['42%', '68%'], center: ['50%', '45%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+        label: { formatter: '{b}\n{c}单' },
+        data: Object.entries(healthStats).map(([name, value]) => ({
+          name, value, itemStyle: { color: healthColors[name] }
+        }))
+      }]
+    }, true);
+
+    // ----- 常见饮食问题 -----
+    const issueEntries = Object.entries(issueCounts).sort(([, a], [, b]) => b - a);
+    chartIssues.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 80, right: 40, top: 16, bottom: 24 },
+      xAxis: { type: 'value', minInterval: 1 },
+      yAxis: { type: 'category', data: issueEntries.map(([k]) => k).reverse() },
+      series: [{
+        type: 'bar', data: issueEntries.map(([, v]) => v).reverse(),
+        itemStyle: { color: '#f59e0b', borderRadius: [0,4,4,0] }, barMaxWidth: 20,
+        label: { show: true, position: 'right', fontSize: 11 }
+      }]
+    }, true);
+
+    // ----- 菜品经营建议表 -----
+    renderFoodSuggest(foodEvents);
+
+    // ----- 订单明细（含健康列） -----
+    renderOrderTable(analyzedOrders);
+
+    // ----- 菜品识别记录 -----
+    renderFoodTable(foodEvents);
+  }
+
+  // ============ 菜品经营建议表渲染 ============
+  function renderFoodSuggest(foodEvents) {
+    const tbody = document.querySelector('#foodSuggestTable tbody');
+    if (!foodEvents.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#9ca3af">当前视图无菜品数据</td></tr>';
+      return;
+    }
+
+    const stats = {};
+    foodEvents.forEach(f => {
+      stats[f.food] = stats[f.food] || { count: 0, revenue: 0 };
+      stats[f.food].count += 1;
+      stats[f.food].revenue += f.price;
+    });
+
+    const totalCount = foodEvents.length;
+    const totalRevenue = Object.values(stats).reduce((s, v) => s + v.revenue, 0);
+
+    const rows = Object.entries(stats).map(([name, v]) => {
+      const info = suggestFood(v.count, v.revenue, totalCount, totalRevenue);
+      return { name, count: v.count, revenue: v.revenue, ...info };
+    }).sort((a, b) => b.revenue - a.revenue);
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.name}</td>
+        <td>${r.count}</td>
+        <td>${r.revenue.toFixed(2)}</td>
+        <td>${r.avgPrice.toFixed(2)}</td>
+        <td>${(r.countRatio * 100).toFixed(1)}%</td>
+        <td>${(r.revenueRatio * 100).toFixed(1)}%</td>
+        <td>
+          <span class="tag" style="background:${r.typeColor}20;color:${r.typeColor}">${r.type}</span>
+        </td>
+        <td class="advice-cell">${r.advice}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ============ 订单表（带健康标签） ============
+  function renderOrderTable(analyzedOrders) {
+    const tbody = document.querySelector('#orderTable tbody');
+    const kw = currentOrderFilter.trim();
+    const filtered = kw
+      ? analyzedOrders.filter(a => String(a.order.total).includes(kw))
+      : analyzedOrders;
+
+    tbody.innerHTML = filtered.slice().reverse().map(a => {
+      const o = a.order, h = a.health;
+      return `
+        <tr>
+          <td>${o.time}</td>
+          <td><span class="tag tag-meat">${fmtNum(o.meat)}</span></td>
+          <td><span class="tag tag-half">${fmtNum(o.half)}</span></td>
+          <td><span class="tag tag-veg">${fmtNum(o.veg)}</span></td>
+          <td><span class="tag tag-bun">${fmtNum(o.bun)}</span></td>
+          <td><strong>${o.total.toFixed(1)}</strong></td>
+          <td>
+            <span class="tag" style="background:${h.levelColor}20;color:${h.levelColor}"
+                  title="${h.advice.join('；')}（得分 ${h.score}/7）">${h.level}</span>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ============ 菜品识别记录表 ============
+  function renderFoodTable(foodEvents) {
+    const tbody = document.querySelector('#foodTable tbody');
+    const kw = currentFoodFilter.trim();
+    const filtered = kw ? foodEvents.filter(f => f.food.includes(kw)) : foodEvents;
+    tbody.innerHTML = filtered.slice().reverse().map(f => `
+      <tr>
+        <td>${f.time}</td>
+        <td>${f.food}</td>
+        <td>${f.price.toFixed(2)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ============ 搜索事件 ============
+  document.getElementById('orderSearch').addEventListener('input', e => {
+    currentOrderFilter = e.target.value;
+    const orders = filterByDate(D.orders, currentDate);
+    renderOrderTable(orders.map(o => ({ order: o, health: analyzeHealth(o) })));
   });
 
-  const orderTbody = document.querySelector('#orderTable tbody');
-  const fmtNum = v => (Number.isInteger(v) ? v : v.toFixed(1));
-  orderTbody.innerHTML = D.orders.slice().reverse().map(o => `
-    <tr>
-      <td>${o.time}</td>
-      <td><span class="tag tag-meat">${fmtNum(o.meat)}</span></td>
-      <td><span class="tag tag-half">${fmtNum(o.half)}</span></td>
-      <td><span class="tag tag-veg">${fmtNum(o.veg)}</span></td>
-      <td><span class="tag tag-bun">${fmtNum(o.bun)}</span></td>
-      <td><strong>${o.total.toFixed(1)}</strong></td>
-    </tr>
-  `).join('');
+  document.getElementById('foodSearch').addEventListener('input', e => {
+    currentFoodFilter = e.target.value;
+    renderFoodTable(filterByDate(D.foodEvents, currentDate));
+  });
 
-  const foodTbody = document.querySelector('#foodTable tbody');
-  foodTbody.innerHTML = D.foodEvents.slice().reverse().map(f => `
-    <tr>
-      <td>${f.time}</td>
-      <td>${f.food}</td>
-      <td>${f.price.toFixed(2)}</td>
-    </tr>
-  `).join('');
-
+  // ============ 窗口大小变化 ============
   window.addEventListener('resize', () => {
-    chartDaily.resize();
-    chartHourly.resize();
-    chartFoodRank.resize();
-    chartCategory.resize();
+    chartDaily.resize(); chartHourly.resize(); chartFoodRank.resize();
+    chartScatter.resize(); chartBuckets.resize(); chartCategory.resize();
+    chartHealth.resize(); chartIssues.resize();
   });
+
+  // ============ 首次渲染 ============
+  renderAll('');
 })();
 </script>
 </body>
