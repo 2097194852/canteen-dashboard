@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云智能食堂 · 数据分析看板</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", sans-serif;
+    background: #f0f2f5;
+    color: #1f2329;
+    padding: 24px;
+  }
+  header { margin-bottom: 24px; }
+  header h1 { font-size: 24px; font-weight: 600; }
+  header p { color: #6b7280; font-size: 14px; margin-top: 4px; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card .label { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+  .card .value { font-size: 28px; font-weight: 700; color: #2563eb; }
+  .card .unit { font-size: 14px; font-weight: 400; color: #6b7280; margin-left: 2px; }
+
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .chart-card h2 {
+    font-size: 15px; font-weight: 600;
+    margin-bottom: 8px; color: #374151;
+  }
+  .chart { width: 100%; height: 300px; }
+
+  .table-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    overflow-x: auto;
+  }
+  .table-card h2 {
+    font-size: 15px; font-weight: 600;
+    margin-bottom: 12px; color: #374151;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    padding: 8px 10px; text-align: right;
+    border-bottom: 1px solid #f0f0f0; white-space: nowrap;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #6b7280; font-weight: 500; background: #fafafa; }
+  tr:hover td { background: #f8fafc; }
+
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+  .tag-meat { background: #fee2e2; color: #b91c1c; }
+  .tag-half { background: #ffedd5; color: #c2410c; }
+  .tag-veg  { background: #dcfce7; color: #15803d; }
+  .tag-bun  { background: #fef9c3; color: #a16207; }
+
+  footer { text-align: center; color: #9ca3af; font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>云智能食堂 · 数据分析看板</h1>
+  <p id="subtitle">数据加载中…</p>
+</header>
+
+<section class="cards" id="cards"></section>
+
+<section class="charts">
+  <div class="chart-card">
+    <h2>每日营收与订单数</h2>
+    <div id="chartDaily" class="chart"></div>
+  </div>
+  <div class="chart-card">
+    <h2>时段订单分布</h2>
+    <div id="chartHourly" class="chart"></div>
+  </div>
+  <div class="chart-card">
+    <h2>菜品销量排行</h2>
+    <div id="chartFoodRank" class="chart"></div>
+  </div>
+  <div class="chart-card">
+    <h2>菜品分类占比</h2>
+    <div id="chartCategory" class="chart"></div>
+  </div>
+</section>
+
+<section class="table-card">
+  <h2>订单明细</h2>
+  <table id="orderTable">
+    <thead>
+      <tr>
+        <th>时间</th><th>肉</th><th>半荤</th><th>素</th><th>馒头</th><th>总价(元)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="table-card" style="margin-top:16px;">
+  <h2>菜品识别记录</h2>
+  <table id="foodTable">
+    <thead>
+      <tr><th>时间</th><th>菜品</th><th>价格(元)</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<footer>数据来源：EasyIoT 导出记录 · 静态看板由 GitHub Pages 托管</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  if (!window.CANTEEN_DATA) {
+    document.getElementById('subtitle').textContent =
+      '未找到 data.js，请先运行 parse_excel.py 生成数据';
+    return;
+  }
+
+  const D = window.CANTEEN_DATA;
+  const S = D.summary;
+
+  document.getElementById('subtitle').textContent =
+    `数据范围：${S.dateStart} ~ ${S.dateEnd} ｜ 共 ${S.messageCount} 条消息`;
+
+  const cards = [
+    { label: '总营收',       value: S.totalRevenue.toFixed(1), unit: '元' },
+    { label: '订单总数',     value: S.orderCount,              unit: '笔' },
+    { label: '平均客单价',   value: S.avgOrderValue.toFixed(1), unit: '元' },
+    { label: '菜品识别次数', value: S.foodEventCount,          unit: '次' }
+  ];
+  document.getElementById('cards').innerHTML = cards.map(c => `
+    <div class="card">
+      <div class="label">${c.label}</div>
+      <div class="value">${c.value}<span class="unit">${c.unit}</span></div>
+    </div>
+  `).join('');
+
+  const chartDaily = echarts.init(document.getElementById('chartDaily'));
+  chartDaily.setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['营收(元)', '订单数'], top: 0 },
+    grid: { left: 48, right: 48, top: 40, bottom: 32 },
+    xAxis: { type: 'category', data: D.daily.map(d => d.day) },
+    yAxis: [
+      { type: 'value', name: '营收(元)' },
+      { type: 'value', name: '订单数', minInterval: 1 }
+    ],
+    series: [
+      {
+        name: '营收(元)', type: 'bar',
+        data: D.daily.map(d => d.revenue),
+        itemStyle: { color: '#2563eb', borderRadius: [4,4,0,0] },
+        barMaxWidth: 48
+      },
+      {
+        name: '订单数', type: 'line', yAxisIndex: 1,
+        data: D.daily.map(d => d.orders),
+        itemStyle: { color: '#f59e0b' },
+        lineStyle: { width: 3 }, symbolSize: 8
+      }
+    ]
+  });
+
+  const chartHourly = echarts.init(document.getElementById('chartHourly'));
+  chartHourly.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: { left: 48, right: 24, top: 24, bottom: 48 },
+    xAxis: {
+      type: 'category',
+      data: D.hourly.map(h => h.hour),
+      axisLabel: { rotate: 30, fontSize: 11 }
+    },
+    yAxis: { type: 'value', name: '订单数', minInterval: 1 },
+    series: [{
+      type: 'bar',
+      data: D.hourly.map(h => h.count),
+      itemStyle: { color: '#10b981', borderRadius: [4,4,0,0] },
+      barMaxWidth: 40
+    }]
+  });
+
+  const chartFoodRank = echarts.init(document.getElementById('chartFoodRank'));
+  const rankData = D.foodRank.slice(0, 10).reverse();
+  chartFoodRank.setOption({
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 96, right: 32, top: 16, bottom: 24 },
+    xAxis: { type: 'value', minInterval: 1 },
+    yAxis: {
+      type: 'category',
+      data: rankData.map(f => f.name),
+      axisLabel: { fontSize: 12 }
+    },
+    series: [{
+      type: 'bar',
+      data: rankData.map(f => f.count),
+      itemStyle: { color: '#8b5cf6', borderRadius: [0,4,4,0] },
+      barMaxWidth: 20,
+      label: { show: true, position: 'right', fontSize: 11 }
+    }]
+  });
+
+  const chartCategory = echarts.init(document.getElementById('chartCategory'));
+  chartCategory.setOption({
+    tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+    legend: { bottom: 0 },
+    series: [{
+      type: 'pie',
+      radius: ['42%', '68%'],
+      center: ['50%', '45%'],
+      avoidLabelOverlap: true,
+      itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+      label: { formatter: '{b}\n{c}' },
+      data: [
+        { name: '肉类', value: D.category.meat, itemStyle: { color: '#ef4444' } },
+        { name: '半荤', value: D.category.half, itemStyle: { color: '#f97316' } },
+        { name: '素菜', value: D.category.veg,  itemStyle: { color: '#22c55e' } },
+        { name: '馒头', value: D.category.bun,  itemStyle: { color: '#eab308' } }
+      ]
+    }]
+  });
+
+  const orderTbody = document.querySelector('#orderTable tbody');
+  const fmtNum = v => (Number.isInteger(v) ? v : v.toFixed(1));
+  orderTbody.innerHTML = D.orders.slice().reverse().map(o => `
+    <tr>
+      <td>${o.time}</td>
+      <td><span class="tag tag-meat">${fmtNum(o.meat)}</span></td>
+      <td><span class="tag tag-half">${fmtNum(o.half)}</span></td>
+      <td><span class="tag tag-veg">${fmtNum(o.veg)}</span></td>
+      <td><span class="tag tag-bun">${fmtNum(o.bun)}</span></td>
+      <td><strong>${o.total.toFixed(1)}</strong></td>
+    </tr>
+  `).join('');
+
+  const foodTbody = document.querySelector('#foodTable tbody');
+  foodTbody.innerHTML = D.foodEvents.slice().reverse().map(f => `
+    <tr>
+      <td>${f.time}</td>
+      <td>${f.food}</td>
+      <td>${f.price.toFixed(2)}</td>
+    </tr>
+  `).join('');
+
+  window.addEventListener('resize', () => {
+    chartDaily.resize();
+    chartHourly.resize();
+    chartFoodRank.resize();
+    chartCategory.resize();
+  });
+})();
+</script>
+</body>
+</html>
